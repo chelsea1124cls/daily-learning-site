@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>每日学习小站</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@300;400;500;700;900&family=Fredoka+One&family=Baloo+2:wght@400;600;700;800&display=swap');
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family:'Noto Sans SC','Baloo 2',sans-serif;
+    min-height:100vh;
+    transition: background 0.5s;
+  }
+  body.chinese-mode { background:linear-gradient(135deg,#667eea 0%,#764ba2 100%); }
+  body.english-mode { background:linear-gradient(135deg,#0ea5e9,#6366f1,#a855f7); }
+
+  .container { max-width:940px; margin:0 auto; padding:16px; }
+
+  /* ===== 顶部主导航 ===== */
+  .main-header {
+    text-align:center; padding:24px 20px 14px;
+    background:rgba(255,255,255,0.97); border-radius:24px;
+    margin-bottom:16px; box-shadow:0 8px 32px rgba(0,0,0,0.1);
+  }
+  .main-header h1 {
+    font-size:2.2em; font-weight:900;
+    background:linear-gradient(135deg,#f59e0b,#ec4899,#6366f1,#0ea5e9);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  }
+  .main-header .sub { color:#94a3b8; font-size:0.88em; margin-top:2px; }
+
+  .subject-nav {
+    display:flex; gap:12px; justify-content:center; margin-top:14px;
+  }
+  .subject-btn {
+    padding:12px 32px; border-radius:30px; border:3px solid #e5e7eb;
+    background:#fff; font-size:1.05em; font-weight:700; cursor:pointer;
+    transition:all 0.3s; color:#64748b; display:flex; align-items:center; gap:8px;
+  }
+  .subject-btn:hover { transform:translateY(-2px); box-shadow:0 4px 16px rgba(0,0,0,0.08); }
+  .subject-btn.active-cn {
+    background:linear-gradient(135deg,#667eea,#764ba2);
+    color:#fff; border-color:transparent;
+    box-shadow:0 4px 20px rgba(102,126,234,0.4);
+  }
+  .subject-btn.active-en {
+    background:linear-gradient(135deg,#0ea5e9,#6366f1);
+    color:#fff; border-color:transparent;
+    box-shadow:0 4px 20px rgba(99,102,241,0.4);
+  }
+  .subject-btn .icon { font-size:1.3em; }
+
+  /* ===== 通用组件 ===== */
+  .stats-bar { display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap; justify-content:center; }
+  .stat-card {
+    background:rgba(255,255,255,0.93); border-radius:16px; padding:12px 20px;
+    text-align:center; box-shadow:0 4px 16px rgba(0,0,0,0.07); flex:1; min-width:110px;
+  }
+  .stat-card .num { font-size:1.6em; font-weight:800; color:#7c3aed; }
+  .stat-card .label { font-size:0.76em; color:#94a3b8; margin-top:2px; }
+
+  .day-selector { display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; justify-content:center; }
+  .day-btn {
+    width:50px; height:50px; border-radius:50%;
+    border:3px solid rgba(255,255,255,0.35); background:rgba(255,255,255,0.18);
+    color:#fff; font-size:0.88em; font-weight:700; cursor:pointer;
+    transition:all 0.3s; display:flex; align-items:center; justify-content:center;
+    flex-direction:column; line-height:1.1; position:relative;
+  }
+  .day-btn span { font-size:0.55em; font-weight:400; opacity:0.8; }
+  .day-btn:hover { background:rgba(255,255,255,0.35); transform:scale(1.08); }
+  .day-btn.active {
+    background:#fff; color:#7c3aed; border-color:#fff;
+    transform:scale(1.12); box-shadow:0 4px 20px rgba(255,255,255,0.4);
+  }
+
+  .tab-nav { display:flex; gap:8px; margin-bottom:16px; justify-content:center; flex-wrap:wrap; }
+  .tab-btn {
+    padding:9px 20px; border-radius:25px; border:2px solid rgba(255,255,255,0.4);
+    background:rgba(255,255,255,0.13); color:#fff; font-size:0.88em; font-weight:600;
+    cursor:pointer; transition:all 0.3s; white-space:nowrap;
+  }
+  .tab-btn:hover { background:rgba(255,255,255,0.25); }
+  .tab-btn.active { background:#fff; color:#7c3aed; border-color:#fff; }
+
+  .section-card {
+    background:rgba(255,255,255,0.96); border-radius:24px; padding:24px;
+    margin-bottom:16px; box-shadow:0 8px 32px rgba(0,0,0,0.08);
+  }
+  .section-title {
+    font-size:1.15em; font-weight:700; color:#334155; margin-bottom:14px;
+    display:flex; align-items:center; gap:8px;
+  }
+
+  .action-btn {
+    padding:12px 40px; border-radius:28px; border:none;
+    background:linear-gradient(135deg,#6366f1,#8b5cf6);
+    color:#fff; font-size:1em; font-weight:700; cursor:pointer;
+    transition:all 0.3s; box-shadow:0 6px 24px rgba(99,102,241,0.3);
+  }
+  .action-btn:hover { transform:translateY(-2px); }
+  .center-btn { text-align:center; margin-top:18px; }
+
+  .result-panel {
+    background:rgba(255,255,255,0.96); border-radius:24px; padding:28px;
+    text-align:center; margin-bottom:16px; box-shadow:0 8px 32px rgba(0,0,0,0.08);
+    display:none;
+  }
+  .result-panel .stars { font-size:2.2em; margin:6px 0; }
+  .result-panel .score { font-size:2.4em; font-weight:800; color:#7c3aed; }
+  .result-panel .msg { font-size:0.95em; color:#64748b; margin-top:4px; }
+
+  .print-btn {
+    padding:8px 18px; border-radius:20px; border:2px solid rgba(255,255,255,0.4);
+    background:rgba(255,255,255,0.12); color:#fff; font-size:0.82em; cursor:pointer;
+    transition:all 0.3s; margin-top:8px;
+  }
+  .print-btn:hover { background:rgba(255,255,255,0.25); }
+
+  /* ===== 语文样式 ===== */
+  .badge { padding:4px 12px; border-radius:20px; color:#fff; font-size:0.68em; font-weight:500; }
+  .badge-abb { background:linear-gradient(135deg,#f093fb,#f5576c); }
+  .badge-aabb { background:linear-gradient(135deg,#4facfe,#00f2fe); }
+  .badge-abab { background:linear-gradient(135deg,#43e97b,#38f9d7); }
+  .cn-word-cards { display:flex; flex-wrap:wrap; gap:12px; }
+  .cn-word-card {
+    background:#fff; border-radius:16px; padding:14px 16px; flex:1; min-width:140px;
+    border:2px solid #f0f0f0; cursor:pointer; transition:all 0.3s; text-align:center;
+  }
+  .cn-word-card:hover { transform:translateY(-3px); box-shadow:0 6px 20px rgba(0,0,0,0.08); }
+  .cn-word-card.abb-card:hover { border-color:#f5576c; }
+  .cn-word-card.aabb-card:hover { border-color:#4facfe; }
+  .cn-word-card.abab-card:hover { border-color:#43e97b; }
+  .cn-word-card .word { font-family:'Ma Shan Zheng',cursive; font-size:1.6em; color:#333; }
+  .cn-word-card .pinyin { font-size:0.78em; color:#aaa; margin:2px 0; }
+  .cn-word-card .example { font-size:0.82em; color:#666; line-height:1.5; display:none; margin-top:8px; padding-top:8px; border-top:1px dashed #eee; text-align:left; }
+  .cn-word-card.expanded .example { display:block; }
+  .cn-word-card .tap-hint { font-size:0.66em; color:#ccc; margin-top:4px; }
+  .cn-word-card.expanded .tap-hint { display:none; }
+
+  .cn-quiz-item {
+    background:#fafafa; border-radius:14px; padding:16px; margin-bottom:12px;
+    border:2px solid #f0f0f0; transition:all 0.3s;
+  }
+  .cn-quiz-item.correct { border-color:#34d399; background:#ecfdf5; }
+  .cn-quiz-item.wrong { border-color:#f87171; background:#fef2f2; }
+  .cn-quiz-q { font-size:1em; color:#444; margin-bottom:10px; line-height:1.6; }
+  .cn-quiz-q .blank { display:inline-block; border-bottom:2px dashed #7c3aed; min-width:70px; text-align:center; color:#7c3aed; font-weight:700; }
+  .cn-quiz-opts { display:flex; flex-wrap:wrap; gap:8px; }
+  .cn-quiz-opt {
+    padding:7px 16px; border-radius:22px; border:2px solid #e5e7eb;
+    background:#fff; cursor:pointer; font-size:0.92em; color:#555; transition:all 0.2s;
+  }
+  .cn-quiz-opt:hover { border-color:#7c3aed; color:#7c3aed; }
+  .cn-quiz-opt.selected { border-color:#7c3aed; background:#7c3aed; color:#fff; }
+  .cn-quiz-opt.correct-opt { border-color:#34d399; background:#34d399; color:#fff; }
+  .cn-quiz-opt.wrong-opt { border-color:#f87171; background:#f87171; color:#fff; }
+  .cn-quiz-opt:disabled { cursor:default; opacity:0.7; }
+  .cn-quiz-fb { margin-top:8px; font-size:0.85em; display:none; }
+  .cn-quiz-fb.show { display:block; }
+  .cn-quiz-fb.ok { color:#059669; }
+  .cn-quiz-fb.no { color:#dc2626; }
+
+  /* ===== 英语样式 ===== */
+  .en-word-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:12px; }
+  .en-word-card {
+    background:#fff; border-radius:16px; padding:16px 12px; border:2px solid #f1f5f9;
+    cursor:pointer; transition:all 0.3s; text-align:center;
+  }
+  .en-word-card:hover { transform:translateY(-3px); box-shadow:0 6px 20px rgba(0,0,0,0.08); border-color:#c4b5fd; }
+  .en-word-card .emoji { font-size:2em; margin-bottom:4px; }
+  .en-word-card .en { font-family:'Baloo 2',sans-serif; font-size:1.25em; font-weight:700; color:#6366f1; }
+  .en-word-card .cn { font-size:0.85em; color:#94a3b8; margin-top:2px; }
+  .en-word-card .phonetic { font-size:0.75em; color:#cbd5e1; margin-top:2px; }
+  .en-word-card .sent-area {
+    display:none; margin-top:8px; padding-top:8px; border-top:1px dashed #e2e8f0;
+    text-align:left; font-size:0.82em; line-height:1.6;
+  }
+  .en-word-card .sent-area .en-s { color:#6366f1; font-weight:600; }
+  .en-word-card .sent-area .cn-s { color:#94a3b8; }
+  .en-word-card.expanded .sent-area { display:block; }
+  .en-word-card .hint { font-size:0.65em; color:#d4d4d8; margin-top:4px; }
+  .en-word-card.expanded .hint { display:none; }
+
+  .en-sentence-list { display:flex; flex-direction:column; gap:10px; }
+  .en-sentence-item {
+    background:#f8fafc; border-radius:14px; padding:14px 16px;
+    border-left:4px solid #6366f1; cursor:pointer; transition:all 0.2s;
+  }
+  .en-sentence-item:hover { background:#eef2ff; }
+  .en-sentence-item .en-sent { font-family:'Baloo 2',sans-serif; font-size:1.02em; color:#334155; font-weight:600; }
+  .en-sentence-item .cn-sent { font-size:0.85em; color:#94a3b8; margin-top:3px; display:none; }
+  .en-sentence-item.show-cn .cn-sent { display:block; }
+  .en-sentence-item .click-h { font-size:0.68em; color:#d4d4d8; margin-top:3px; }
+  .en-sentence-item.show-cn .click-h { display:none; }
+
+  .quiz-instruction { font-size:0.88em; color:#94a3b8; margin-bottom:14px; padding:8px 14px; background:#f1f5f9; border-radius:12px; }
+  .quiz-item {
+    background:#fafafa; border-radius:14px; padding:16px; margin-bottom:12px;
+    border:2px solid #f1f5f9; transition:all 0.3s;
+  }
+  .quiz-item.correct { border-color:#34d399; background:#ecfdf5; }
+  .quiz-item.wrong { border-color:#f87171; background:#fef2f2; }
+  .quiz-q { font-size:0.98em; color:#334155; margin-bottom:10px; font-weight:500; line-height:1.6; }
+  .quiz-q .blank-slot { display:inline-block; border-bottom:2px dashed #6366f1; min-width:70px; text-align:center; color:#6366f1; font-weight:700; padding:0 4px; }
+  .quiz-opts { display:flex; flex-wrap:wrap; gap:8px; }
+  .quiz-opt {
+    padding:7px 16px; border-radius:22px; border:2px solid #e5e7eb;
+    background:#fff; cursor:pointer; font-size:0.92em; color:#555; transition:all 0.2s; font-weight:500;
+  }
+  .quiz-opt:hover { border-color:#6366f1; color:#6366f1; }
+  .quiz-opt.selected { border-color:#6366f1; background:#6366f1; color:#fff; }
+  .quiz-opt.correct-opt { border-color:#34d399; background:#34d399; color:#fff; }
+  .quiz-opt.wrong-opt { border-color:#f87171; background:#f87171; color:#fff; }
+  .quiz-opt:disabled { cursor:default; }
+  .quiz-fb { margin-top:6px; font-size:0.84em; display:none; }
+  .quiz-fb.show { display:block; }
+  .quiz-fb.ok { color:#059669; }
+  .quiz-fb.no { color:#dc2626; }
+
+  .pic-quiz-item {
+    background:#fafafa; border-radius:16px; padding:18px; margin-bottom:12px;
+    border:2px solid #f1f5f9; transition:all 0.3s; text-align:center;
+  }
+  .pic-quiz-item.correct { border-color:#34d399; background:#ecfdf5; }
+  .pic-quiz-item.wrong { border-color:#f87171; background:#fef2f2; }
+  .pic-emoji { font-size:2.8em; margin-bottom:8px; }
+
+  .match-container { display:flex; gap:28px; justify-content:center; flex-wrap:wrap; }
+  .match-col { display:flex; flex-direction:column; gap:8px; min-width:130px; }
+  .match-item {
+    padding:10px 16px; border-radius:14px; border:2px solid #e5e7eb;
+    background:#fff; cursor:pointer; text-align:center; font-size:0.95em;
+    transition:all 0.25s; font-weight:600; user-select:none;
+  }
+  .match-item.en-item { color:#6366f1; font-family:'Baloo 2',sans-serif; }
+  .match-item.cn-item { color:#334155; }
+  .match-item:hover { border-color:#a5b4fc; transform:scale(1.03); }
+  .match-item.active { border-color:#6366f1; background:#eef2ff; box-shadow:0 0 0 3px rgba(99,102,241,0.2); }
+  .match-item.matched { border-color:#34d399; background:#ecfdf5; opacity:0.7; cursor:default; }
+  .match-item.wrong-match { border-color:#f87171; background:#fef2f2; animation:shake 0.4s; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+
+  /* ===== 朗读按钮 ===== */
+  .speak-btn {
+    display:inline-flex; align-items:center; justify-content:center;
+    width:32px; height:32px; border-radius:50%;
+    border:2px solid #e2e8f0; background:#fff;
+    cursor:pointer; transition:all 0.25s;
+    font-size:1em; flex-shrink:0;
+    position:relative; z-index:2;
+  }
+  .speak-btn:hover { border-color:#6366f1; background:#eef2ff; transform:scale(1.1); }
+  .speak-btn.speaking {
+    border-color:#6366f1; background:#6366f1; color:#fff;
+    animation:pulse-speak 1s infinite;
+  }
+  @keyframes pulse-speak { 0%,100%{box-shadow:0 0 0 0 rgba(99,102,241,0.4)} 50%{box-shadow:0 0 0 8px rgba(99,102,241,0)} }
+
+  .speak-row { display:flex; align-items:center; gap:8px; justify-content:center; margin-top:4px; }
+  .speak-all-btn {
+    display:inline-flex; align-items:center; gap:6px;
+    padding:8px 20px; border-radius:20px;
+    border:2px solid #e2e8f0; background:#fff;
+    cursor:pointer; transition:all 0.25s;
+    font-size:0.85em; color:#64748b; font-weight:600;
+  }
+  .speak-all-btn:hover { border-color:#6366f1; color:#6366f1; background:#eef2ff; }
+
+  /* ===== 计时器 ===== */
+  .timer-bar {
+    background:linear-gradient(135deg,#6366f1,#8b5cf6);
+    border-radius:16px; padding:16px 24px; margin-bottom:16px;
+    display:flex; align-items:center; justify-content:space-between;
+    color:#fff; box-shadow:0 4px 20px rgba(99,102,241,0.3);
+  }
+  .timer-left { display:flex; align-items:center; gap:10px; }
+  .timer-icon { font-size:1.6em; }
+  .timer-label { font-size:0.9em; opacity:0.9; }
+  .timer-display { font-family:'Fredoka One','Baloo 2',monospace; font-size:2.2em; font-weight:800; letter-spacing:2px; }
+  .timer-bar.warning { background:linear-gradient(135deg,#f59e0b,#ef4444); }
+  .timer-bar.ended { background:linear-gradient(135deg,#94a3b8,#64748b); }
+  .timer-progress { width:100%; height:6px; background:rgba(255,255,255,0.3); border-radius:3px; margin-top:10px; overflow:hidden; }
+  .timer-progress-bar { height:100%; background:#fff; border-radius:3px; transition:width 1s linear; }
+
+  .review-banner {
+    background:linear-gradient(135deg,#fbbf24,#f59e0b);
+    border-radius:16px; padding:18px 24px; margin-bottom:16px;
+    text-align:center; color:#fff;
+    box-shadow:0 4px 20px rgba(245,158,11,0.3);
+  }
+  .review-banner h3 { font-size:1.2em; margin-bottom:4px; }
+  .review-banner p { font-size:0.88em; opacity:0.9; }
+
+  .exam-banner {
+    background:linear-gradient(135deg,#ef4444,#ec4899);
+    border-radius:16px; padding:18px 24px; margin-bottom:16px;
+    text-align:center; color:#fff;
+    box-shadow:0 4px 20px rgba(239,68,68,0.3);
+  }
+  .exam-banner h3 { font-size:1.2em; margin-bottom:4px; }
+  .exam-banner p { font-size:0.88em; opacity:0.9; }
+
+  .day-btn.review-day { border-color:rgba(251,191,36,0.6); }
+  .day-btn.review-day.active { color:#f59e0b; }
+  .day-btn.exam-day { border-color:rgba(239,68,68,0.6); }
+  .day-btn.exam-day.active { color:#ef4444; }
+
+  /* ===== Confetti ===== */
+  .confetti-box { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:9999; overflow:hidden; }
+  .conf { position:absolute; border-radius:2px; animation:cfall linear forwards; }
+  @keyframes cfall { 0%{transform:translateY(-10px) rotate(0deg);opacity:1} 100%{transform:translateY(100vh) rotate(720deg);opacity:0} }
+
+  @media print {
+    body { background:#fff!important; }
+    .main-header,.day-selector,.tab-nav,.stats-bar,.print-btn,.center-btn,.subject-nav { display:none!important; }
+    .section-card { box-shadow:none; break-inside:avoid; }
+    .cn-word-card .example { display:block!important; }
+    .en-word-card .sent-area { display:block!important; }
+    .en-sentence-item .cn-sent { display:block!important; }
+  }
+
+  @media(max-width:600px) {
+    .main-header h1 { font-size:1.5em; }
+    .subject-btn { padding:10px 18px; font-size:0.9em; }
+    .en-word-grid { grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); }
+    .section-card { padding:16px; }
+    .day-btn { width:40px; height:40px; font-size:0.78em; }
+  }
+</style>
+</head>
+<body class="chinese-mode">
+<div class="container">
+  <!-- 主标题 -->
+  <div class="main-header">
+    <h1>每日学习小站</h1>
+    <p class="sub">语文 + 英语，每天进步一点点！</p>
+    <div class="subject-nav">
+      <button class="subject-btn active-cn" id="btnCN" onclick="switchSubject('cn')">
+        <span class="icon">📝</span> 语文词语积累
+      </button>
+      <button class="subject-btn" id="btnEN" onclick="switchSubject('en')">
+        <span class="icon">🌍</span> 英语每日练习
+      </button>
+    </div>
+  </div>
+
+  <!-- 统计 -->
+  <div class="stats-bar">
+    <div class="stat-card"><div class="num" id="stLearned">0</div><div class="label">已学内容</div></div>
+    <div class="stat-card"><div class="num" id="stCorrect">0</div><div class="label">答对题数</div></div>
+    <div class="stat-card"><div class="num" id="stDays">0</div><div class="label">完成天数</div></div>
+  </div>
+
+  <!-- 天数选择 -->
+  <div class="day-selector" id="daySel"></div>
+
+  <!-- 标签导航 -->
+  <div class="tab-nav" id="tabNav"></div>
+
+  <!-- 内容区 -->
+  <div id="panels"></div>
+
+  <!-- 成绩面板 -->
+  <div class="result-panel" id="resultPanel">
+    <div class="stars" id="resStars"></div>
+    <div class="score" id="resScore"></div>
+    <div class="msg" id="resMsg"></div>
+  </div>
+
+  <div style="text-align:center;margin-bottom:16px;">
+    <button class="print-btn" onclick="window.print()">🖨️ 打印本日内容</button>
+  </div>
+</div>
+
+<script>
+// ==================== 朗读功能 ====================
+function speak(text, lang, btn) {
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = lang || 'zh-CN';
+  utter.rate = lang === 'en-GB' || lang === 'en-US' ? 0.85 : 0.9;
+  utter.pitch = 1.1;
+
+  // 选择合适的语音
+  const voices = window.speechSynthesis.getVoices();
+  const match = voices.find(v => v.lang.startsWith(lang === 'en-GB' ? 'en' : lang.split('-')[0]));
+  if (match) utter.voice = match;
+
+  if (btn) {
+    btn.classList.add('speaking');
+    utter.onend = () => btn.classList.remove('speaking');
+    utter.onerror = () => btn.classList.remove('speaking');
+  }
+  window.speechSynthesis.speak(utter);
+}
+
+// 确保语音列表加载
+if (window.speechSynthesis) {
+  window.speechSynthesis.getVoices();
+  window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+}
+
+function mkSpeakBtn(text, lang) {
+  return `<button class="speak-btn" onclick="event.stopPropagation();speak('${esc(text)}','${lang}',this)" title="点击朗读">🔊</button>`;
+}
+
+// 朗读全部（依次朗读列表中的所有文本）
+function speakAll(items, lang, btn) {
+  window.speechSynthesis.cancel();
+  if (btn) btn.classList.add('speaking');
+  let i = 0;
+  function next() {
+    if (i >= items.length) { if (btn) btn.classList.remove('speaking'); return; }
+    const utter = new SpeechSynthesisUtterance(items[i]);
+    utter.lang = lang || 'zh-CN';
+    utter.rate = lang === 'en-GB' || lang === 'en-US' ? 0.85 : 0.9;
+    utter.pitch = 1.1;
+    const voices = window.speechSynthesis.getVoices();
+    const match = voices.find(v => v.lang.startsWith(lang === 'en-GB' ? 'en' : lang.split('-')[0]));
+    if (match) utter.voice = match;
+    utter.onend = () => { i++; setTimeout(next, 400); };
+    utter.onerror = () => { i++; setTimeout(next, 400); };
+    window.speechSynthesis.speak(utter);
+  }
+  next();
+}
+
+// ==================== 语文数据 ====================
+const CN_DATA = [
+  { abb:[
+    {word:"红彤彤",pinyin:"hóng tōng tōng",example:"秋天到了，苹果红彤彤的挂在树上，真好看！"},
+    {word:"绿油油",pinyin:"lǜ yóu yóu",example:"春天来了，田野里的麦苗绿油油的。"},
+    {word:"白茫茫",pinyin:"bái máng máng",example:"下了一夜雪，大地白茫茫的一片。"},
+    {word:"亮晶晶",pinyin:"liàng jīng jīng",example:"夜晚的星星亮晶晶的，像无数小眼睛。"},
+    {word:"黄澄澄",pinyin:"huáng dēng dēng",example:"秋天的稻田黄澄澄的，丰收在望。"}
+  ],aabb:[
+    {word:"高高兴兴",pinyin:"gāo gāo xìng xìng",example:"小朋友们高高兴兴地去春游了。"},
+    {word:"开开心心",pinyin:"kāi kāi xīn xīn",example:"我们开开心心地过了一个生日。"},
+    {word:"平平安安",pinyin:"píng píng ān ān",example:"妈妈希望全家人平平安安的。"},
+    {word:"快快乐乐",pinyin:"kuài kuài lè lè",example:"祝你每一天都快快乐乐的！"},
+    {word:"干干净净",pinyin:"gān gān jìng jìng",example:"他把教室打扫得干干净净。"}
+  ],abab:[
+    {word:"雪白雪白",pinyin:"xuě bái xuě bái",example:"小兔子的毛雪白雪白的，真可爱。"},
+    {word:"碧绿碧绿",pinyin:"bì lǜ bì lǜ",example:"荷叶碧绿碧绿的，铺满了整个池塘。"},
+    {word:"火红火红",pinyin:"huǒ hóng huǒ hóng",example:"枫叶火红火红的，像一团团火焰。"},
+    {word:"金黄金黄",pinyin:"jīn huáng jīn huáng",example:"油菜花金黄金黄的，铺满了田野。"},
+    {word:"漆黑漆黑",pinyin:"qī hēi qī hēi",example:"山洞里漆黑漆黑的，什么也看不见。"}
+  ]},
+  { abb:[
+    {word:"静悄悄",pinyin:"jìng qiāo qiāo",example:"夜晚的校园里静悄悄的，一点声音都没有。"},
+    {word:"笑嘻嘻",pinyin:"xiào xī xī",example:"奶奶笑嘻嘻地看着我们玩耍。"},
+    {word:"乐呵呵",pinyin:"lè hē hē",example:"爷爷总是乐呵呵的，特别和蔼。"},
+    {word:"懒洋洋",pinyin:"lǎn yáng yáng",example:"小猫懒洋洋地趴在窗台上晒太阳。"},
+    {word:"气冲冲",pinyin:"qì chōng chōng",example:"弟弟气冲冲地跑回了家，原来是和同学吵架了。"}
+  ],aabb:[
+    {word:"认认真真",pinyin:"rèn rèn zhēn zhēn",example:"他认认真真地写完了作业。"},
+    {word:"清清楚楚",pinyin:"qīng qīng chǔ chǔ",example:"老师把道理讲得清清楚楚的。"},
+    {word:"整整齐齐",pinyin:"zhěng zhěng qí qí",example:"同学们把书本摆得整整齐齐。"},
+    {word:"明明白白",pinyin:"míng míng bái bái",example:"这件事我说得明明白白的了。"},
+    {word:"大大小小",pinyin:"dà dà xiǎo xiǎo",example:"河边有大大小小的石头。"}
+  ],abab:[
+    {word:"商量商量",pinyin:"shāng liáng shāng liáng",example:"这件事我们商量商量再决定吧。"},
+    {word:"研究研究",pinyin:"yán jiū yán jiū",example:"这道题很难，让我研究研究。"},
+    {word:"考虑考虑",pinyin:"kǎo lǜ kǎo lǜ",example:"你先考虑考虑，不用着急回答。"},
+    {word:"讨论讨论",pinyin:"tǎo lùn tǎo lùn",example:"我们一起讨论讨论这个问题吧。"},
+    {word:"打扫打扫",pinyin:"dǎ sǎo dǎ sǎo",example:"周末我帮妈妈把房间打扫打扫。"}
+  ]},
+  { abb:[
+    {word:"胖乎乎",pinyin:"pàng hū hū",example:"大熊猫胖乎乎的，特别可爱。"},
+    {word:"圆溜溜",pinyin:"yuán liū liū",example:"小鸟的眼睛圆溜溜的，到处张望。"},
+    {word:"热腾腾",pinyin:"rè téng téng",example:"妈妈端上了热腾腾的饺子。"},
+    {word:"冷冰冰",pinyin:"lěng bīng bīng",example:"冬天的铁栏杆冷冰冰的。"},
+    {word:"甜蜜蜜",pinyin:"tián mì mì",example:"吃了蜂蜜，嘴里甜蜜蜜的。"}
+  ],aabb:[
+    {word:"来来往往",pinyin:"lái lái wǎng wǎng",example:"大街上来来往往的人可真多。"},
+    {word:"进进出出",pinyin:"jìn jìn chū chū",example:"超市里的人进进出出，非常热闹。"},
+    {word:"上上下下",pinyin:"shàng shàng xià xià",example:"电梯上上下下，忙个不停。"},
+    {word:"多多少少",pinyin:"duō duō shǎo shǎo",example:"这件事他多多少少知道一些。"},
+    {word:"蹦蹦跳跳",pinyin:"bèng bèng tiào tiào",example:"小朋友们蹦蹦跳跳地走在放学的路上。"}
+  ],abab:[
+    {word:"整理整理",pinyin:"zhěng lǐ zhěng lǐ",example:"你把书桌整理整理，太乱了。"},
+    {word:"收拾收拾",pinyin:"shōu shí shōu shí",example:"出发前，把行李收拾收拾吧。"},
+    {word:"活动活动",pinyin:"huó dòng huó dòng",example:"坐久了要站起来活动活动。"},
+    {word:"休息休息",pinyin:"xiū xī xiū xī",example:"累了就休息休息，别太辛苦。"},
+    {word:"学习学习",pinyin:"xué xí xué xí",example:"他画得真好，我要向他学习学习。"}
+  ]},
+  { abb:[
+    {word:"慢吞吞",pinyin:"màn tūn tūn",example:"小蜗牛慢吞吞地爬上了叶子。"},
+    {word:"急匆匆",pinyin:"jí cōng cōng",example:"爸爸急匆匆地出门上班了。"},
+    {word:"毛茸茸",pinyin:"máo róng róng",example:"小鸡毛茸茸的，摸起来好舒服。"},
+    {word:"水汪汪",pinyin:"shuǐ wāng wāng",example:"小妹妹有一双水汪汪的大眼睛。"},
+    {word:"光秃秃",pinyin:"guāng tū tū",example:"冬天的树枝光秃秃的，叶子都掉光了。"}
+  ],aabb:[
+    {word:"说说笑笑",pinyin:"shuō shuō xiào xiào",example:"同学们说说笑笑地走进教室。"},
+    {word:"吵吵闹闹",pinyin:"chǎo chǎo nào nào",example:"弟弟妹妹吵吵闹闹的，把我吵醒了。"},
+    {word:"风风雨雨",pinyin:"fēng fēng yǔ yǔ",example:"爷爷奶奶经历了几十年的风风雨雨。"},
+    {word:"日日夜夜",pinyin:"rì rì yè yè",example:"工人们日日夜夜地工作，终于建好了大桥。"},
+    {word:"方方正正",pinyin:"fāng fāng zhèng zhèng",example:"他的字写得方方正正的，真好看。"}
+  ],abab:[
+    {word:"通红通红",pinyin:"tōng hóng tōng hóng",example:"他的脸冻得通红通红的。"},
+    {word:"瓦蓝瓦蓝",pinyin:"wǎ lán wǎ lán",example:"秋天的天空瓦蓝瓦蓝的，特别美。"},
+    {word:"乌黑乌黑",pinyin:"wū hēi wū hēi",example:"妈妈的头发乌黑乌黑的，又长又亮。"},
+    {word:"嫩绿嫩绿",pinyin:"nèn lǜ nèn lǜ",example:"春天的小草嫩绿嫩绿的，真好看。"},
+    {word:"鲜红鲜红",pinyin:"xiān hóng xiān hóng",example:"国旗是鲜红鲜红的，迎风飘扬。"}
+  ]},
+  { abb:[
+    {word:"金灿灿",pinyin:"jīn càn càn",example:"阳光下，沙滩金灿灿的。"},
+    {word:"黑乎乎",pinyin:"hēi hū hū",example:"停电了，屋里黑乎乎的。"},
+    {word:"暖融融",pinyin:"nuǎn róng róng",example:"冬天的暖气让屋里暖融融的。"},
+    {word:"凉飕飕",pinyin:"liáng sōu sōu",example:"秋风吹来，凉飕飕的。"},
+    {word:"沉甸甸",pinyin:"chén diān diān",example:"果树上结满了沉甸甸的果子。"}
+  ],aabb:[
+    {word:"结结实实",pinyin:"jiē jiē shí shí",example:"这张桌子做得结结实实的。"},
+    {word:"严严实实",pinyin:"yán yán shí shí",example:"大雪把大地盖得严严实实的。"},
+    {word:"端端正正",pinyin:"duān duān zhèng zhèng",example:"他端端正正地坐在座位上听课。"},
+    {word:"稳稳当当",pinyin:"wěn wěn dāng dāng",example:"老师稳稳当当地把花瓶放好了。"},
+    {word:"红红火火",pinyin:"hóng hóng huǒ huǒ",example:"过年了，家家户户红红火火的。"}
+  ],abab:[
+    {word:"打听打听",pinyin:"dǎ tīng dǎ tīng",example:"我去帮你打听打听这件事。"},
+    {word:"练习练习",pinyin:"liàn xí liàn xí",example:"回家后把新学的歌练习练习。"},
+    {word:"体验体验",pinyin:"tǐ yàn tǐ yàn",example:"你来体验体验乡村生活吧。"},
+    {word:"感受感受",pinyin:"gǎn shòu gǎn shòu",example:"来到海边，感受感受大海的气息。"},
+    {word:"观察观察",pinyin:"guān chá guān chá",example:"我们去花园里观察观察蚂蚁是怎么搬家的。"}
+  ]},
+  { abb:[
+    {word:"轻飘飘",pinyin:"qīng piāo piāo",example:"气球轻飘飘地飞上了天空。"},
+    {word:"响当当",pinyin:"xiǎng dāng dāng",example:"他是班里响当当的学习高手。"},
+    {word:"明晃晃",pinyin:"míng huǎng huǎng",example:"阳光照在湖面上，明晃晃的。"},
+    {word:"湿漉漉",pinyin:"shī lù lù",example:"下过雨后，地面湿漉漉的。"},
+    {word:"孤零零",pinyin:"gū líng líng",example:"一棵小树孤零零地站在山顶上。"}
+  ],aabb:[
+    {word:"热热闹闹",pinyin:"rè rè nào nào",example:"元宵节大家热热闹闹地猜灯谜。"},
+    {word:"欢欢喜喜",pinyin:"huān huān xǐ xǐ",example:"一家人欢欢喜喜地迎接新年。"},
+    {word:"花花绿绿",pinyin:"huā huā lǜ lǜ",example:"春天的花园花花绿绿的，真美丽。"},
+    {word:"甜甜蜜蜜",pinyin:"tián tián mì mì",example:"小姐妹俩说着悄悄话，甜甜蜜蜜的。"},
+    {word:"世世代代",pinyin:"shì shì dài dài",example:"村民们世世代代生活在这片土地上。"}
+  ],abab:[
+    {word:"努力努力",pinyin:"nǔ lì nǔ lì",example:"只要再努力努力，就能考好了。"},
+    {word:"锻炼锻炼",pinyin:"duàn liàn duàn liàn",example:"早上起来锻炼锻炼身体吧。"},
+    {word:"思考思考",pinyin:"sī kǎo sī kǎo",example:"遇到难题，先自己思考思考。"},
+    {word:"琢磨琢磨",pinyin:"zuó mo zuó mo",example:"这个办法好不好，让我琢磨琢磨。"},
+    {word:"尝试尝试",pinyin:"cháng shì cháng shì",example:"新的方法可以尝试尝试。"}
+  ]},
+  { abb:[
+    {word:"喜洋洋",pinyin:"xǐ yáng yáng",example:"过年了，大家都喜洋洋的。"},
+    {word:"兴冲冲",pinyin:"xìng chōng chōng",example:"他兴冲冲地跑来告诉我好消息。"},
+    {word:"美滋滋",pinyin:"měi zī zī",example:"得到表扬后，他美滋滋的。"},
+    {word:"眼巴巴",pinyin:"yǎn bā bā",example:"小狗眼巴巴地望着主人手里的骨头。"},
+    {word:"笑盈盈",pinyin:"xiào yíng yíng",example:"老师笑盈盈地走进教室。"}
+  ],aabb:[
+    {word:"团团圆圆",pinyin:"tuán tuán yuán yuán",example:"中秋节是一家人团团圆圆的日子。"},
+    {word:"安安静静",pinyin:"ān ān jìng jìng",example:"图书馆里安安静静的，大家都在看书。"},
+    {word:"仔仔细细",pinyin:"zǐ zǐ xì xì",example:"做题时要仔仔细细的，不能马虎。"},
+    {word:"老老实实",pinyin:"lǎo lǎo shí shí",example:"他老老实实地承认了自己的错误。"},
+    {word:"简简单单",pinyin:"jiǎn jiǎn dān dān",example:"这道题其实简简单单的，你再想想。"}
+  ],abab:[
+    {word:"暖和暖和",pinyin:"nuǎn huo nuǎn huo",example:"喝杯热水暖和暖和吧。"},
+    {word:"凉快凉快",pinyin:"liáng kuài liáng kuài",example:"夏天去游泳池凉快凉快。"},
+    {word:"高兴高兴",pinyin:"gāo xìng gāo xìng",example:"考试得了100分，让爸爸妈妈也高兴高兴。"},
+    {word:"轻松轻松",pinyin:"qīng sōng qīng sōng",example:"作业写完了，出去玩轻松轻松吧。"},
+    {word:"热闹热闹",pinyin:"rè nào rè nào",example:"过节了，大家一起热闹热闹！"}
+  ]}
+];
+
+// ==================== 英语数据 ====================
+const EN_DATA = [
+  { theme:"Welcome Unit - 打招呼与颜色", words:[
+    {en:"hello",cn:"你好",emoji:"👋",phonetic:"/həˈləʊ/",sentence:"Hello! I'm Lily.",sentenceCn:"你好！我是莉莉。"},
+    {en:"goodbye",cn:"再见",emoji:"🙋",phonetic:"/ɡʊdˈbaɪ/",sentence:"Goodbye! See you!",sentenceCn:"再见！回头见！"},
+    {en:"red",cn:"红色",emoji:"🔴",phonetic:"/red/",sentence:"The apple is red.",sentenceCn:"苹果是红色的。"},
+    {en:"blue",cn:"蓝色",emoji:"🔵",phonetic:"/bluː/",sentence:"The sky is blue.",sentenceCn:"天空是蓝色的。"},
+    {en:"yellow",cn:"黄色",emoji:"🟡",phonetic:"/ˈjeləʊ/",sentence:"The banana is yellow.",sentenceCn:"香蕉是黄色的。"},
+    {en:"green",cn:"绿色",emoji:"🟢",phonetic:"/ɡriːn/",sentence:"The frog is green.",sentenceCn:"青蛙是绿色的。"},
+    {en:"orange",cn:"橙色",emoji:"🟠",phonetic:"/ˈɒrɪndʒ/",sentence:"The orange is orange.",sentenceCn:"橘子是橙色的。"},
+    {en:"pink",cn:"粉色",emoji:"🩷",phonetic:"/pɪŋk/",sentence:"I like pink flowers.",sentenceCn:"我喜欢粉色的花。"}
+  ], sentences:[
+    {en:"Hello! What's your name?",cn:"你好！你叫什么名字？"},
+    {en:"My name is Tom.",cn:"我的名字叫汤姆。"},
+    {en:"Goodbye! See you tomorrow!",cn:"再见！明天见！"},
+    {en:"What colour is it? It's red.",cn:"它是什么颜色？它是红色的。"},
+    {en:"I like blue and green.",cn:"我喜欢蓝色和绿色。"}
+  ]},
+  { theme:"Welcome Unit - 颜色与数字", words:[
+    {en:"purple",cn:"紫色",emoji:"🟣",phonetic:"/ˈpɜːpl/",sentence:"The grapes are purple.",sentenceCn:"葡萄是紫色的。"},
+    {en:"black",cn:"黑色",emoji:"⚫",phonetic:"/blæk/",sentence:"The cat is black.",sentenceCn:"猫是黑色的。"},
+    {en:"white",cn:"白色",emoji:"⚪",phonetic:"/waɪt/",sentence:"The cloud is white.",sentenceCn:"云朵是白色的。"},
+    {en:"brown",cn:"棕色",emoji:"🟤",phonetic:"/braʊn/",sentence:"The dog is brown.",sentenceCn:"狗是棕色的。"},
+    {en:"one",cn:"一",emoji:"1️⃣",phonetic:"/wʌn/",sentence:"I have one nose.",sentenceCn:"我有一个鼻子。"},
+    {en:"two",cn:"二",emoji:"2️⃣",phonetic:"/tuː/",sentence:"I have two hands.",sentenceCn:"我有两只手。"},
+    {en:"three",cn:"三",emoji:"3️⃣",phonetic:"/θriː/",sentence:"I have three books.",sentenceCn:"我有三本书。"},
+    {en:"four",cn:"四",emoji:"4️⃣",phonetic:"/fɔːr/",sentence:"There are four chairs.",sentenceCn:"有四把椅子。"}
+  ], sentences:[
+    {en:"How old are you?",cn:"你几岁了？"},
+    {en:"I'm seven years old.",cn:"我七岁了。"},
+    {en:"How many pencils? Three!",cn:"有多少支铅笔？三支！"},
+    {en:"My bag is brown and white.",cn:"我的书包是棕色和白色的。"},
+    {en:"One, two, three, go!",cn:"一、二、三，出发！"}
+  ]},
+  { theme:"Welcome Unit - 数字与课堂", words:[
+    {en:"five",cn:"五",emoji:"5️⃣",phonetic:"/faɪv/",sentence:"There are five apples.",sentenceCn:"有五个苹果。"},
+    {en:"six",cn:"六",emoji:"6️⃣",phonetic:"/sɪks/",sentence:"I am six years old.",sentenceCn:"我六岁了。"},
+    {en:"seven",cn:"七",emoji:"7️⃣",phonetic:"/ˈsevən/",sentence:"There are seven days in a week.",sentenceCn:"一周有七天。"},
+    {en:"eight",cn:"八",emoji:"8️⃣",phonetic:"/eɪt/",sentence:"I have eight crayons.",sentenceCn:"我有八支蜡笔。"},
+    {en:"nine",cn:"九",emoji:"9️⃣",phonetic:"/naɪn/",sentence:"There are nine birds.",sentenceCn:"有九只鸟。"},
+    {en:"ten",cn:"十",emoji:"🔟",phonetic:"/ten/",sentence:"I can count to ten.",sentenceCn:"我能数到十。"},
+    {en:"teacher",cn:"老师",emoji:"👩‍🏫",phonetic:"/ˈtiːtʃər/",sentence:"She is my teacher.",sentenceCn:"她是我的老师。"},
+    {en:"friend",cn:"朋友",emoji:"🧑‍🤝‍🧑",phonetic:"/frend/",sentence:"He is my friend.",sentenceCn:"他是我的朋友。"}
+  ], sentences:[
+    {en:"Stand up, please.",cn:"请站起来。"},
+    {en:"Sit down, please.",cn:"请坐下。"},
+    {en:"Listen and point.",cn:"听一听，指一指。"},
+    {en:"How many friends? Ten!",cn:"有多少个朋友？十个！"},
+    {en:"This is my teacher, Miss Li.",cn:"这是我的老师，李老师。"}
+  ]},
+  { theme:"Unit 1 - 学校物品", words:[
+    {en:"pen",cn:"钢笔",emoji:"🖊️",phonetic:"/pen/",sentence:"This is my pen.",sentenceCn:"这是我的钢笔。"},
+    {en:"pencil",cn:"铅笔",emoji:"✏️",phonetic:"/ˈpensl/",sentence:"I have a pencil.",sentenceCn:"我有一支铅笔。"},
+    {en:"ruler",cn:"尺子",emoji:"📏",phonetic:"/ˈruːlər/",sentence:"Point to the ruler.",sentenceCn:"指一指尺子。"},
+    {en:"rubber",cn:"橡皮",emoji:"🧽",phonetic:"/ˈrʌbər/",sentence:"Where is my rubber?",sentenceCn:"我的橡皮在哪儿？"},
+    {en:"book",cn:"书",emoji:"📕",phonetic:"/bʊk/",sentence:"Open your book.",sentenceCn:"打开你的书。"},
+    {en:"bag",cn:"书包",emoji:"🎒",phonetic:"/bæɡ/",sentence:"My bag is blue.",sentenceCn:"我的书包是蓝色的。"},
+    {en:"pencil case",cn:"文具盒",emoji:"🗃️",phonetic:"/ˈpensl keɪs/",sentence:"My pencil case is new.",sentenceCn:"我的文具盒是新的。"},
+    {en:"desk",cn:"书桌",emoji:"🪑",phonetic:"/desk/",sentence:"The book is on the desk.",sentenceCn:"书在书桌上。"}
+  ], sentences:[
+    {en:"What's this? It's a pen.",cn:"这是什么？这是一支钢笔。"},
+    {en:"Open your book, please.",cn:"请打开你的书。"},
+    {en:"Close your book, please.",cn:"请合上你的书。"},
+    {en:"I have a new bag.",cn:"我有一个新书包。"},
+    {en:"Point to the ruler.",cn:"指一指尺子。"}
+  ]},
+  { theme:"Unit 1 - 教室与学校", words:[
+    {en:"chair",cn:"椅子",emoji:"💺",phonetic:"/tʃeər/",sentence:"Sit on the chair.",sentenceCn:"坐在椅子上。"},
+    {en:"door",cn:"门",emoji:"🚪",phonetic:"/dɔːr/",sentence:"Close the door.",sentenceCn:"关上门。"},
+    {en:"window",cn:"窗户",emoji:"🪟",phonetic:"/ˈwɪndəʊ/",sentence:"Open the window.",sentenceCn:"打开窗户。"},
+    {en:"board",cn:"黑板",emoji:"📋",phonetic:"/bɔːrd/",sentence:"Look at the board.",sentenceCn:"看黑板。"},
+    {en:"classroom",cn:"教室",emoji:"🏫",phonetic:"/ˈklɑːsruːm/",sentence:"This is my classroom.",sentenceCn:"这是我的教室。"},
+    {en:"school",cn:"学校",emoji:"🏫",phonetic:"/skuːl/",sentence:"I love my school.",sentenceCn:"我爱我的学校。"},
+    {en:"crayon",cn:"蜡笔",emoji:"🖍️",phonetic:"/ˈkreɪɒn/",sentence:"The crayon is red.",sentenceCn:"蜡笔是红色的。"},
+    {en:"notebook",cn:"笔记本",emoji:"📓",phonetic:"/ˈnəʊtbʊk/",sentence:"Write in your notebook.",sentenceCn:"写在你的笔记本上。"}
+  ], sentences:[
+    {en:"Close the door, please.",cn:"请关上门。"},
+    {en:"Look at the board.",cn:"看黑板。"},
+    {en:"This is my classroom.",cn:"这是我的教室。"},
+    {en:"I love my school!",cn:"我爱我的学校！"},
+    {en:"Where is my crayon?",cn:"我的蜡笔在哪儿？"}
+  ]},
+  { theme:"Unit 2 - 我的五官", words:[
+    {en:"face",cn:"脸",emoji:"😊",phonetic:"/feɪs/",sentence:"This is my face.",sentenceCn:"这是我的脸。"},
+    {en:"eyes",cn:"眼睛",emoji:"👀",phonetic:"/aɪz/",sentence:"I have two eyes.",sentenceCn:"我有两只眼睛。"},
+    {en:"ears",cn:"耳朵",emoji:"👂",phonetic:"/ɪərz/",sentence:"I have two ears.",sentenceCn:"我有两只耳朵。"},
+    {en:"nose",cn:"鼻子",emoji:"👃",phonetic:"/nəʊz/",sentence:"Touch your nose.",sentenceCn:"摸摸你的鼻子。"},
+    {en:"mouth",cn:"嘴巴",emoji:"👄",phonetic:"/maʊθ/",sentence:"Open your mouth.",sentenceCn:"张开你的嘴巴。"},
+    {en:"hair",cn:"头发",emoji:"💇",phonetic:"/heər/",sentence:"Her hair is long.",sentenceCn:"她的头发很长。"},
+    {en:"head",cn:"头",emoji:"🗣️",phonetic:"/hed/",sentence:"Touch your head.",sentenceCn:"摸摸你的头。"},
+    {en:"hands",cn:"手",emoji:"🙌",phonetic:"/hændz/",sentence:"Clap your hands!",sentenceCn:"拍拍你的手！"}
+  ], sentences:[
+    {en:"Touch your nose.",cn:"摸摸你的鼻子。"},
+    {en:"Clap your hands!",cn:"拍拍你的手！"},
+    {en:"I have two eyes and one mouth.",cn:"我有两只眼睛和一张嘴巴。"},
+    {en:"This is my face.",cn:"这是我的脸。"},
+    {en:"Point to your ears.",cn:"指一指你的耳朵。"}
+  ]},
+  { theme:"综合复习 - 大挑战", words:[
+    {en:"hello",cn:"你好",emoji:"👋",phonetic:"/həˈləʊ/",sentence:"Hello! Nice to meet you.",sentenceCn:"你好！很高兴认识你。"},
+    {en:"pencil",cn:"铅笔",emoji:"✏️",phonetic:"/ˈpensl/",sentence:"Give me a pencil, please.",sentenceCn:"请给我一支铅笔。"},
+    {en:"three",cn:"三",emoji:"3️⃣",phonetic:"/θriː/",sentence:"I have three red pens.",sentenceCn:"我有三支红色的钢笔。"},
+    {en:"blue",cn:"蓝色",emoji:"🔵",phonetic:"/bluː/",sentence:"My bag is blue.",sentenceCn:"我的书包是蓝色的。"},
+    {en:"school",cn:"学校",emoji:"🏫",phonetic:"/skuːl/",sentence:"Welcome to my school.",sentenceCn:"欢迎来到我的学校。"},
+    {en:"nose",cn:"鼻子",emoji:"👃",phonetic:"/nəʊz/",sentence:"Touch your nose.",sentenceCn:"摸摸你的鼻子。"},
+    {en:"book",cn:"书",emoji:"📕",phonetic:"/bʊk/",sentence:"Open your book.",sentenceCn:"打开你的书。"},
+    {en:"friend",cn:"朋友",emoji:"🧑‍🤝‍🧑",phonetic:"/frend/",sentence:"She is my best friend.",sentenceCn:"她是我最好的朋友。"}
+  ], sentences:[
+    {en:"Hello! I'm seven years old.",cn:"你好！我七岁了。"},
+    {en:"I have three blue pencils.",cn:"我有三支蓝色的铅笔。"},
+    {en:"This is my school. I love it!",cn:"这是我的学校。我爱它！"},
+    {en:"Touch your head and ears.",cn:"摸摸你的头和耳朵。"},
+    {en:"Goodbye, my friend!",cn:"再见，我的朋友！"}
+  ]}
+];
+
+// ==================== STATE ====================
+let subject = 'cn'; // 'cn' or 'en'
+let curDay = 0, curTab = '';
+let stats = { learned:0, correct:0, days:0 };
+let quizState = {};
+
+// ==================== INIT ====================
+function init() {
+  switchSubject('cn');
+}
+
+function switchSubject(s) {
+  subject = s;
+  curDay = 0;
+  quizState = {};
+  document.body.className = s === 'cn' ? 'chinese-mode' : 'english-mode';
+  document.getElementById('btnCN').className = 'subject-btn' + (s==='cn' ? ' active-cn' : '');
+  document.getElementById('btnEN').className = 'subject-btn' + (s==='en' ? ' active-en' : '');
+  document.getElementById('resultPanel').style.display = 'none';
+  renderDays();
+  renderTabs();
+  curTab = s === 'cn' ? 'cn-learn' : 'en-learn';
+  switchTab(curTab);
+}
+
+function renderDays() {
+  const el = document.getElementById('daySel');
+  const labels = ['周一','周二','周三','周四','复习','周考','自由'];
+  el.innerHTML = '';
+  for (let i = 0; i < 7; i++) {
+    const b = document.createElement('button');
+    let cls = 'day-btn' + (i===curDay ? ' active' : '');
+    if (i === 4) cls += ' review-day';
+    if (i === 5) cls += ' exam-day';
+    b.className = cls;
+    b.innerHTML = i < 4 ? `${i+1}<span>${labels[i]}</span>` :
+                  i === 4 ? `📋<span>${labels[i]}</span>` :
+                  i === 5 ? `🏆<span>${labels[i]}</span>` :
+                            `🌟<span>${labels[i]}</span>`;
+    b.onclick = () => loadDay(i);
+    el.appendChild(b);
+  }
+}
+
+function loadDay(d) {
+  curDay = d;
+  quizState = {};
+  if (window._examTimer) { clearInterval(window._examTimer); window._examTimer = null; }
+  document.getElementById('resultPanel').style.display = 'none';
+  renderDays();
+  renderTabs();
+  // 设置默认标签页
+  if (d === 4) curTab = subject === 'cn' ? 'cn-review' : 'en-review';
+  else if (d === 5) curTab = subject === 'cn' ? 'cn-exam' : 'en-exam';
+  else if (d === 6) curTab = subject === 'cn' ? 'cn-learn' : 'en-learn';
+  else curTab = subject === 'cn' ? 'cn-learn' : 'en-learn';
+  switchTab(curTab);
+}
+
+function renderTabs() {
+  const nav = document.getElementById('tabNav');
+  if (curDay === 4) {
+    // 周五 - 复习日
+    if (subject === 'cn') {
+      nav.innerHTML = `<button class="tab-btn active" data-tab="cn-review" onclick="switchTab('cn-review')">📋 本周复习</button>`;
+    } else {
+      nav.innerHTML = `
+        <button class="tab-btn active" data-tab="en-review" onclick="switchTab('en-review')">📋 单词复习</button>
+        <button class="tab-btn" data-tab="en-review-sent" onclick="switchTab('en-review-sent')">💬 句子复习</button>
+      `;
+    }
+  } else if (curDay === 5) {
+    // 周六 - 周考日
+    nav.innerHTML = subject === 'cn'
+      ? `<button class="tab-btn active" data-tab="cn-exam" onclick="switchTab('cn-exam')">🏆 限时周考</button>`
+      : `<button class="tab-btn active" data-tab="en-exam" onclick="switchTab('en-exam')">🏆 限时周考</button>`;
+  } else if (curDay === 6) {
+    // 周日 - 自由日
+    if (subject === 'cn') {
+      nav.innerHTML = `
+        <button class="tab-btn active" data-tab="cn-learn" onclick="switchTab('cn-learn')">📖 自由复习</button>
+        <button class="tab-btn" data-tab="cn-quiz" onclick="switchTab('cn-quiz')">✏️ 练一练</button>
+      `;
+    } else {
+      nav.innerHTML = `
+        <button class="tab-btn active" data-tab="en-learn" onclick="switchTab('en-learn')">📖 自由复习</button>
+        <button class="tab-btn" data-tab="en-match" onclick="switchTab('en-match')">🔗 连线配对</button>
+      `;
+    }
+  } else {
+    // 周一~周四 - 学习日
+    if (subject === 'cn') {
+      nav.innerHTML = `
+        <button class="tab-btn active" data-tab="cn-learn" onclick="switchTab('cn-learn')">📖 学一学</button>
+        <button class="tab-btn" data-tab="cn-quiz" onclick="switchTab('cn-quiz')">✏️ 练一练</button>
+      `;
+    } else {
+      nav.innerHTML = `
+        <button class="tab-btn active" data-tab="en-learn" onclick="switchTab('en-learn')">📖 学单词</button>
+        <button class="tab-btn" data-tab="en-sentence" onclick="switchTab('en-sentence')">💬 学句子</button>
+        <button class="tab-btn" data-tab="en-pic" onclick="switchTab('en-pic')">🖼️ 看图选词</button>
+        <button class="tab-btn" data-tab="en-trans" onclick="switchTab('en-trans')">🔄 翻译练习</button>
+        <button class="tab-btn" data-tab="en-fill" onclick="switchTab('en-fill')">✏️ 填空练习</button>
+        <button class="tab-btn" data-tab="en-match" onclick="switchTab('en-match')">🔗 连线配对</button>
+      `;
+    }
+  }
+}
+
+function switchTab(tab) {
+  curTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab===tab));
+  const p = document.getElementById('panels');
+  p.innerHTML = '';
+  document.getElementById('resultPanel').style.display = 'none';
+  quizState = {};
+
+  // 周日自由日映射到综合复习数据(day index 6)
+  const dayIdx = curDay >= 4 ? 6 : curDay;
+
+  if (tab==='cn-learn') renderCnLearn(p);
+  else if (tab==='cn-quiz') renderCnQuiz(p);
+  else if (tab==='cn-review') renderCnReview(p);
+  else if (tab==='cn-exam') renderCnExam(p);
+  else if (tab==='en-learn') renderEnLearn(p);
+  else if (tab==='en-sentence') renderEnSentence(p);
+  else if (tab==='en-pic') renderEnPic(p);
+  else if (tab==='en-trans') renderEnTrans(p);
+  else if (tab==='en-fill') renderEnFill(p);
+  else if (tab==='en-match') renderEnMatch(p);
+  else if (tab==='en-review') renderEnReview(p);
+  else if (tab==='en-review-sent') renderEnReviewSent(p);
+  else if (tab==='en-exam') renderEnExam(p);
+}
+
+// ==================== 语文 - 学一学 ====================
+function renderCnLearn(p) {
+  const d = CN_DATA[curDay];
+  [['ABB','abb','badge-abb','abb-card'],['AABB','aabb','badge-aabb','aabb-card'],['ABAB','abab','badge-abab','abab-card']].forEach(([label,key,badge,cardCls]) => {
+    const sec = mkSec(`<span class="badge ${badge}">${label} 式</span> 词语`);
+    // 全部朗读按钮
+    const allWords = d[key].map(w => w.word);
+    const allBtn = document.createElement('div');
+    allBtn.style.cssText = 'text-align:right;margin-bottom:10px;';
+    allBtn.innerHTML = `<button class="speak-all-btn" onclick="speakAll(${JSON.stringify(allWords).replace(/"/g,"'")}, 'zh-CN', this)">🔊 全部朗读</button>`;
+    sec.appendChild(allBtn);
+    const wrap = document.createElement('div');
+    wrap.className = 'cn-word-cards';
+    d[key].forEach(w => {
+      const c = document.createElement('div');
+      c.className = `cn-word-card ${cardCls}`;
+      c.innerHTML = `<div class="word">${w.word}</div><div class="pinyin">${w.pinyin}</div><div class="speak-row">${mkSpeakBtn(w.word,'zh-CN')}</div><div class="tap-hint">👆 点击看例句</div><div class="example">📝 ${w.example} ${mkSpeakBtn(w.example,'zh-CN')}</div>`;
+      c.onclick = (e) => { if(e.target.closest('.speak-btn')) return; c.classList.toggle('expanded'); if(c.classList.contains('expanded')){stats.learned++;updateStats();} };
+      wrap.appendChild(c);
+    });
+    sec.appendChild(wrap);
+    p.appendChild(sec);
+  });
+}
+
+// ==================== 语文 - 练一练 ====================
+function renderCnQuiz(p) {
+  const d = CN_DATA[curDay];
+  const all = [...d.abb,...d.aabb,...d.abab];
+  const shuffled = shuffle(all);
+  const quizWords = shuffled.slice(0,8);
+
+  const sec = mkSec('✏️ 填空小测验');
+  sec.innerHTML += '<div class="quiz-instruction">选出正确的词语填入句子中吧！</div>';
+  const container = document.createElement('div');
+
+  quizWords.forEach((w,i) => {
+    const others = all.filter(x=>x.word!==w.word);
+    const opts = shuffle([w,...shuffle(others).slice(0,2)]);
+    const sentence = w.example.replace(w.word,'<span class="blank">______</span>');
+    const item = document.createElement('div');
+    item.className = 'cn-quiz-item';
+    item.id = `cnq-${i}`;
+    item.innerHTML = `
+      <div class="cn-quiz-q">${i+1}. ${sentence}</div>
+      <div class="cn-quiz-opts">${opts.map(o=>`<button class="cn-quiz-opt" onclick="cnqAns(this,${i},'${esc(o.word)}','${esc(w.word)}')">${o.word}</button>`).join('')}</div>
+      <div class="cn-quiz-fb" id="cnqfb-${i}"></div>
+    `;
+    container.appendChild(item);
+  });
+  sec.appendChild(container);
+  sec.innerHTML += `<div class="center-btn"><button class="action-btn" onclick="checkCnQuiz(8)">🎯 提交答案</button></div>`;
+  p.appendChild(sec);
+  quizState.cn = {};
+}
+
+window.cnqAns = function(btn,i,sel,correct) {
+  document.querySelectorAll(`#cnq-${i} .cn-quiz-opt`).forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  quizState.cn[i] = {sel,correct};
+};
+
+window.checkCnQuiz = function(total) {
+  const qs = quizState.cn||{};
+  if (Object.keys(qs).length < total) { alert('还有题目没做完哦！'); return; }
+  let ct = 0;
+  for (let i=0;i<total;i++) {
+    const item=document.getElementById(`cnq-${i}`), fb=document.getElementById(`cnqfb-${i}`);
+    const btns=document.querySelectorAll(`#cnq-${i} .cn-quiz-opt`);
+    btns.forEach(b=>{b.disabled=true;if(b.textContent.trim()===qs[i].correct)b.classList.add('correct-opt');if(b.classList.contains('selected')&&b.textContent.trim()!==qs[i].correct)b.classList.add('wrong-opt');});
+    if(qs[i].sel===qs[i].correct){ct++;item.classList.add('correct');fb.textContent='✅ 真棒，答对啦！';fb.className='cn-quiz-fb show ok';}
+    else{item.classList.add('wrong');fb.textContent=`❌ 正确答案是「${qs[i].correct}」`;fb.className='cn-quiz-fb show no';}
+  }
+  showResult(ct,total);
+};
+
+// ==================== 英语 - 学单词 ====================
+function renderEnLearn(p) {
+  const d = EN_DATA[curDay];
+  const sec = mkSec('📖 今日单词 - ' + d.theme);
+  // 全部朗读按钮
+  const allWords = d.words.map(w => w.en);
+  const allBtn = document.createElement('div');
+  allBtn.style.cssText = 'text-align:right;margin-bottom:10px;';
+  allBtn.innerHTML = `<button class="speak-all-btn" onclick="speakAll(${JSON.stringify(allWords).replace(/"/g,"'")}, 'en-GB', this)">🔊 全部朗读</button>`;
+  sec.appendChild(allBtn);
+  const grid = document.createElement('div');
+  grid.className = 'en-word-grid';
+  d.words.forEach(w => {
+    const c = document.createElement('div');
+    c.className = 'en-word-card';
+    c.innerHTML = `<div class="emoji">${w.emoji}</div><div class="en">${w.en}</div><div class="phonetic">${w.phonetic}</div><div class="speak-row">${mkSpeakBtn(w.en,'en-GB')}</div><div class="cn">${w.cn}</div><div class="hint">👆 点击看例句</div><div class="sent-area"><div class="en-s">${w.sentence} ${mkSpeakBtn(w.sentence,'en-GB')}</div><div class="cn-s">${w.sentenceCn}</div></div>`;
+    c.onclick = (e) => { if(e.target.closest('.speak-btn')) return; c.classList.toggle('expanded'); if(c.classList.contains('expanded')){stats.learned++;updateStats();} };
+    grid.appendChild(c);
+  });
+  sec.appendChild(grid);
+  p.appendChild(sec);
+}
+
+// ==================== 英语 - 学句子 ====================
+function renderEnSentence(p) {
+  const d = EN_DATA[curDay];
+  const sec = mkSec('💬 今日句子 - ' + d.theme);
+  // 全部朗读按钮
+  const allSents = d.sentences.map(s => s.en);
+  const allBtn = document.createElement('div');
+  allBtn.style.cssText = 'text-align:right;margin-bottom:10px;';
+  allBtn.innerHTML = `<button class="speak-all-btn" onclick="speakAll(${JSON.stringify(allSents).replace(/"/g,"'")}, 'en-GB', this)">🔊 全部朗读</button>`;
+  sec.appendChild(allBtn);
+  const list = document.createElement('div');
+  list.className = 'en-sentence-list';
+  d.sentences.forEach(s => {
+    const item = document.createElement('div');
+    item.className = 'en-sentence-item';
+    item.innerHTML = `<div style="display:flex;align-items:center;gap:8px;"><div class="en-sent" style="flex:1;">${s.en}</div>${mkSpeakBtn(s.en,'en-GB')}</div><div class="cn-sent">${s.cn}</div><div class="click-h">👆 点击查看中文</div>`;
+    item.onclick = (e) => { if(e.target.closest('.speak-btn')) return; item.classList.toggle('show-cn'); };
+    list.appendChild(item);
+  });
+  sec.appendChild(list);
+  p.appendChild(sec);
+}
+
+// ==================== 英语 - 看图选词 ====================
+function renderEnPic(p) {
+  const d = EN_DATA[curDay];
+  const sec = mkSec('🖼️ 看图选词');
+  sec.innerHTML += '<div class="quiz-instruction">看图片，选出正确的英文单词！</div>';
+  const words = shuffle([...d.words]);
+  const container = document.createElement('div');
+  words.forEach((w,i) => {
+    const others = d.words.filter(x=>x.en!==w.en);
+    const opts = shuffle([w,...shuffle(others).slice(0,2)]);
+    const item = document.createElement('div');
+    item.className = 'pic-quiz-item';
+    item.id = `epq-${i}`;
+    item.innerHTML = `<div class="pic-emoji">${w.emoji}</div><div class="quiz-opts">${opts.map(o=>`<button class="quiz-opt" onclick="epqAns(this,${i},'${o.en}','${w.en}')">${o.en}</button>`).join('')}</div><div class="quiz-fb" id="epqfb-${i}"></div>`;
+    container.appendChild(item);
+  });
+  sec.appendChild(container);
+  sec.innerHTML += `<div class="center-btn"><button class="action-btn" onclick="checkEnPic()">🎯 查看成绩</button></div>`;
+  p.appendChild(sec);
+  quizState.epq = {};
+}
+window.epqAns = function(btn,i,sel,correct) {
+  document.querySelectorAll(`#epq-${i} .quiz-opt`).forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  quizState.epq[i] = {sel,correct};
+};
+window.checkEnPic = function() {
+  const qs=quizState.epq||{};const total=EN_DATA[curDay].words.length;let ct=0;
+  for(let i=0;i<total;i++){if(!qs[i])continue;const item=document.getElementById(`epq-${i}`),fb=document.getElementById(`epqfb-${i}`);
+  const btns=document.querySelectorAll(`#epq-${i} .quiz-opt`);
+  btns.forEach(b=>{b.disabled=true;if(b.textContent.trim()===qs[i].correct)b.classList.add('correct-opt');if(b.classList.contains('selected')&&b.textContent.trim()!==qs[i].correct)b.classList.add('wrong-opt');});
+  if(qs[i].sel===qs[i].correct){ct++;item.classList.add('correct');fb.textContent='✅ Correct!';fb.className='quiz-fb show ok';}
+  else{item.classList.add('wrong');fb.textContent=`❌ 正确答案是 "${qs[i].correct}"`;fb.className='quiz-fb show no';}}
+  showResult(ct,total);
+};
+
+// ==================== 英语 - 翻译 ====================
+function renderEnTrans(p) {
+  const d = EN_DATA[curDay];
+  const sec = mkSec('🔄 翻译练习');
+  const words = shuffle([...d.words]);
+  const container = document.createElement('div');
+  words.forEach((w,i) => {
+    const isCE = i%2===0;
+    const question = isCE ? `"${w.cn} ${w.emoji}" 的英文是？` : `"${w.en}" 的中文意思是？`;
+    const correctAns = isCE ? w.en : w.cn;
+    const others = d.words.filter(x=>x.en!==w.en);
+    const wrongOpts = shuffle(others).slice(0,2).map(o=>isCE?o.en:o.cn);
+    const opts = shuffle([correctAns,...wrongOpts]);
+    const item = document.createElement('div');
+    item.className = 'quiz-item';
+    item.id = `etr-${i}`;
+    item.innerHTML = `<div class="quiz-q">${i+1}. ${question}</div><div class="quiz-opts">${opts.map(o=>`<button class="quiz-opt" onclick="etrAns(this,${i},'${esc(o)}','${esc(correctAns)}')">${o}</button>`).join('')}</div><div class="quiz-fb" id="etrfb-${i}"></div>`;
+    container.appendChild(item);
+  });
+  sec.appendChild(container);
+  sec.innerHTML += `<div class="center-btn"><button class="action-btn" onclick="checkEnTrans()">🎯 查看成绩</button></div>`;
+  p.appendChild(sec);
+  quizState.etr = {};
+}
+window.etrAns = function(btn,i,sel,correct){document.querySelectorAll(`#etr-${i} .quiz-opt`).forEach(b=>b.classList.remove('selected'));btn.classList.add('selected');quizState.etr[i]={sel,correct};};
+window.checkEnTrans = function(){const qs=quizState.etr||{};const total=EN_DATA[curDay].words.length;let ct=0;
+for(let i=0;i<total;i++){if(!qs[i])continue;const item=document.getElementById(`etr-${i}`),fb=document.getElementById(`etrfb-${i}`);
+const btns=document.querySelectorAll(`#etr-${i} .quiz-opt`);
+btns.forEach(b=>{b.disabled=true;if(b.textContent.trim()===qs[i].correct)b.classList.add('correct-opt');if(b.classList.contains('selected')&&b.textContent.trim()!==qs[i].correct)b.classList.add('wrong-opt');});
+if(qs[i].sel===qs[i].correct){ct++;item.classList.add('correct');fb.textContent='✅ Well done!';fb.className='quiz-fb show ok';}
+else{item.classList.add('wrong');fb.textContent=`❌ 正确答案是 "${qs[i].correct}"`;fb.className='quiz-fb show no';}}
+showResult(ct,total);};
+
+// ==================== 英语 - 填空 ====================
+function renderEnFill(p) {
+  const d = EN_DATA[curDay];
+  const sec = mkSec('✏️ 填空练习');
+  sec.innerHTML += '<div class="quiz-instruction">选出正确的单词填入句子中！</div>';
+  const words = shuffle([...d.words]).slice(0,6);
+  const container = document.createElement('div');
+  words.forEach((w,i) => {
+    let sentHtml = w.sentence;
+    // Replace word (case insensitive for first word)
+    const re = new RegExp(w.en.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');
+    sentHtml = sentHtml.replace(re,'<span class="blank-slot">______</span>');
+    const others = d.words.filter(x=>x.en!==w.en);
+    const opts = shuffle([w,...shuffle(others).slice(0,2)]);
+    const item = document.createElement('div');
+    item.className = 'quiz-item';
+    item.id = `efb-${i}`;
+    item.innerHTML = `<div class="quiz-q">${i+1}. ${sentHtml}</div><div style="font-size:0.8em;color:#94a3b8;margin-bottom:8px;">（${w.sentenceCn}）</div><div class="quiz-opts">${opts.map(o=>`<button class="quiz-opt" onclick="efbAns(this,${i},'${esc(o.en)}','${esc(w.en)}')">${o.en}</button>`).join('')}</div><div class="quiz-fb" id="efbfb-${i}"></div>`;
+    container.appendChild(item);
+  });
+  sec.appendChild(container);
+  sec.innerHTML += `<div class="center-btn"><button class="action-btn" onclick="checkEnFill()">🎯 查看成绩</button></div>`;
+  p.appendChild(sec);
+  quizState.efb = {};
+}
+window.efbAns = function(btn,i,sel,correct){document.querySelectorAll(`#efb-${i} .quiz-opt`).forEach(b=>b.classList.remove('selected'));btn.classList.add('selected');quizState.efb[i]={sel,correct};};
+window.checkEnFill = function(){const qs=quizState.efb||{};let ct=0,total=0;
+for(const k in qs){total++;const i=parseInt(k);const item=document.getElementById(`efb-${i}`),fb=document.getElementById(`efbfb-${i}`);
+const btns=document.querySelectorAll(`#efb-${i} .quiz-opt`);
+btns.forEach(b=>{b.disabled=true;if(b.textContent.trim()===qs[i].correct)b.classList.add('correct-opt');if(b.classList.contains('selected')&&b.textContent.trim()!==qs[i].correct)b.classList.add('wrong-opt');});
+if(qs[i].sel===qs[i].correct){ct++;item.classList.add('correct');fb.textContent='✅ Excellent!';fb.className='quiz-fb show ok';}
+else{item.classList.add('wrong');fb.textContent=`❌ 正确答案是 "${qs[i].correct}"`;fb.className='quiz-fb show no';}}
+showResult(ct,6);};
+
+// ==================== 英语 - 连线 ====================
+function renderEnMatch(p) {
+  const d = EN_DATA[curDay];
+  const sec = mkSec('🔗 连线配对');
+  sec.innerHTML += '<div class="quiz-instruction">点击左边英文，再点击右边对应的中文，完成配对！</div>';
+  const words = shuffle([...d.words]).slice(0,6);
+  const cnOrder = shuffle([...words]);
+  const mc = document.createElement('div');
+  mc.className = 'match-container';
+  const leftCol = document.createElement('div');
+  leftCol.className = 'match-col';
+  words.forEach(w => {
+    const item = document.createElement('div');
+    item.className = 'match-item en-item';
+    item.innerHTML = `${w.en} <button class="speak-btn" style="width:26px;height:26px;font-size:0.8em;display:inline-flex;vertical-align:middle;margin-left:4px;" onclick="event.stopPropagation();speak('${esc(w.en)}','en-GB',this)">🔊</button>`;
+    item.dataset.en = w.en; item.dataset.cn = w.cn;
+    item.onclick = (e) => { if(e.target.closest('.speak-btn')) return; mClick(item,'en'); };
+    leftCol.appendChild(item);
+  });
+  const rightCol = document.createElement('div');
+  rightCol.className = 'match-col';
+  cnOrder.forEach(w => {
+    const item = document.createElement('div');
+    item.className = 'match-item cn-item';
+    item.textContent = w.emoji+' '+w.cn;
+    item.dataset.cn = w.cn; item.dataset.en = w.en;
+    item.onclick = () => mClick(item,'cn');
+    rightCol.appendChild(item);
+  });
+  mc.appendChild(leftCol);
+  mc.appendChild(rightCol);
+  sec.appendChild(mc);
+  p.appendChild(sec);
+  window._ms = {selected:null,matched:0,total:words.length};
+}
+window.mClick = function(item,side) {
+  if(item.classList.contains('matched')) return;
+  const st = window._ms;
+  if(!st.selected){item.classList.add('active');st.selected={item,side,en:item.dataset.en,cn:item.dataset.cn};}
+  else{
+    if(st.selected.side===side){st.selected.item.classList.remove('active');item.classList.add('active');st.selected={item,side,en:item.dataset.en,cn:item.dataset.cn};}
+    else{
+      const prev=st.selected;let correct=false;
+      if(side==='cn'&&prev.side==='en') correct=prev.en===item.dataset.en;
+      else if(side==='en'&&prev.side==='cn') correct=item.dataset.en===prev.en;
+      if(correct){prev.item.classList.remove('active');prev.item.classList.add('matched');item.classList.add('matched');st.matched++;stats.correct++;updateStats();
+        if(st.matched===st.total) setTimeout(()=>showResult(st.total,st.total),500);
+      }else{prev.item.classList.remove('active');item.classList.add('wrong-match');prev.item.classList.add('wrong-match');
+        setTimeout(()=>{item.classList.remove('wrong-match');prev.item.classList.remove('wrong-match');},500);}
+      st.selected=null;
+    }
+  }
+};
+
+// ==================== 语文 - 周五复习 ====================
+function renderCnReview(p) {
+  const banner = document.createElement('div');
+  banner.className = 'review-banner';
+  banner.innerHTML = '<h3>📋 本周复习日</h3><p>回顾周一到周四学过的所有词语，巩固记忆！</p>';
+  p.appendChild(banner);
+
+  // 汇总 Day 0-3 所有词语
+  const allWords = [];
+  for (let i = 0; i < 4; i++) {
+    [...CN_DATA[i].abb, ...CN_DATA[i].aabb, ...CN_DATA[i].abab].forEach(w => allWords.push(w));
+  }
+  const quizWords = shuffle(allWords).slice(0, 12);
+
+  const sec = mkSec('✏️ 本周词语大复习（12题）');
+  sec.innerHTML += '<div class="quiz-instruction">从本周学过的所有词语中抽取12题，选出正确答案吧！</div>';
+  const container = document.createElement('div');
+
+  quizWords.forEach((w, i) => {
+    const others = allWords.filter(x => x.word !== w.word);
+    const opts = shuffle([w, ...shuffle(others).slice(0, 2)]);
+    const sentence = w.example.replace(w.word, '<span class="blank">______</span>');
+    const item = document.createElement('div');
+    item.className = 'cn-quiz-item';
+    item.id = `cnr-${i}`;
+    item.innerHTML = `
+      <div class="cn-quiz-q">${i + 1}. ${sentence}</div>
+      <div class="cn-quiz-opts">${opts.map(o => `<button class="cn-quiz-opt" onclick="cnrAns(this,${i},'${esc(o.word)}','${esc(w.word)}')">${o.word}</button>`).join('')}</div>
+      <div class="cn-quiz-fb" id="cnrfb-${i}"></div>
+    `;
+    container.appendChild(item);
+  });
+  sec.appendChild(container);
+  sec.innerHTML += `<div class="center-btn"><button class="action-btn" onclick="checkCnReview()">🎯 提交答案</button></div>`;
+  p.appendChild(sec);
+  quizState.cnr = {};
+}
+window.cnrAns = function(btn, i, sel, correct) {
+  document.querySelectorAll(`#cnr-${i} .cn-quiz-opt`).forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  quizState.cnr[i] = { sel, correct };
+};
+window.checkCnReview = function() {
+  const qs = quizState.cnr || {};
+  if (Object.keys(qs).length < 12) { alert('还有题没做完哦！'); return; }
+  let ct = 0;
+  for (let i = 0; i < 12; i++) {
+    const item = document.getElementById(`cnr-${i}`), fb = document.getElementById(`cnrfb-${i}`);
+    const btns = document.querySelectorAll(`#cnr-${i} .cn-quiz-opt`);
+    btns.forEach(b => { b.disabled = true; if (b.textContent.trim() === qs[i].correct) b.classList.add('correct-opt'); if (b.classList.contains('selected') && b.textContent.trim() !== qs[i].correct) b.classList.add('wrong-opt'); });
+    if (qs[i].sel === qs[i].correct) { ct++; item.classList.add('correct'); fb.textContent = '✅ 真棒！'; fb.className = 'cn-quiz-fb show ok'; }
+    else { item.classList.add('wrong'); fb.textContent = `❌ 正确答案是「${qs[i].correct}」`; fb.className = 'cn-quiz-fb show no'; }
+  }
+  showResult(ct, 12);
+};
+
+// ==================== 英语 - 周五复习（单词） ====================
+function renderEnReview(p) {
+  const banner = document.createElement('div');
+  banner.className = 'review-banner';
+  banner.innerHTML = '<h3>📋 本周单词复习</h3><p>回顾周一到周四学过的所有英语单词！</p>';
+  p.appendChild(banner);
+
+  const allWords = [];
+  for (let i = 0; i < 4; i++) EN_DATA[i].words.forEach(w => allWords.push(w));
+  const words = shuffle(allWords);
+
+  const sec = mkSec('🔄 中英互译大复习');
+  const container = document.createElement('div');
+  words.forEach((w, i) => {
+    const isCE = i % 2 === 0;
+    const question = isCE ? `"${w.cn} ${w.emoji}" 的英文是？` : `"${w.en}" 的中文意思是？`;
+    const correctAns = isCE ? w.en : w.cn;
+    const others = allWords.filter(x => x.en !== w.en);
+    const wrongOpts = shuffle(others).slice(0, 2).map(o => isCE ? o.en : o.cn);
+    const opts = shuffle([correctAns, ...wrongOpts]);
+    const item = document.createElement('div');
+    item.className = 'quiz-item';
+    item.id = `enr-${i}`;
+    item.innerHTML = `<div class="quiz-q">${i + 1}. ${question}</div><div class="quiz-opts">${opts.map(o => `<button class="quiz-opt" onclick="enrAns(this,${i},'${esc(o)}','${esc(correctAns)}')">${o}</button>`).join('')}</div><div class="quiz-fb" id="enrfb-${i}"></div>`;
+    container.appendChild(item);
+  });
+  sec.appendChild(container);
+  sec.innerHTML += `<div class="center-btn"><button class="action-btn" onclick="checkEnReview()">🎯 查看成绩</button></div>`;
+  p.appendChild(sec);
+  quizState.enr = {};
+}
+window.enrAns = function(btn, i, sel, correct) { document.querySelectorAll(`#enr-${i} .quiz-opt`).forEach(b => b.classList.remove('selected')); btn.classList.add('selected'); quizState.enr[i] = { sel, correct }; };
+window.checkEnReview = function() {
+  const qs = quizState.enr || {};
+  let allWords = []; for (let i = 0; i < 4; i++) EN_DATA[i].words.forEach(w => allWords.push(w));
+  const total = allWords.length; let ct = 0;
+  for (let i = 0; i < total; i++) { if (!qs[i]) continue;
+    const item = document.getElementById(`enr-${i}`), fb = document.getElementById(`enrfb-${i}`);
+    const btns = document.querySelectorAll(`#enr-${i} .quiz-opt`);
+    btns.forEach(b => { b.disabled = true; if (b.textContent.trim() === qs[i].correct) b.classList.add('correct-opt'); if (b.classList.contains('selected') && b.textContent.trim() !== qs[i].correct) b.classList.add('wrong-opt'); });
+    if (qs[i].sel === qs[i].correct) { ct++; item.classList.add('correct'); fb.textContent = '✅ Great!'; fb.className = 'quiz-fb show ok'; }
+    else { item.classList.add('wrong'); fb.textContent = `❌ 正确答案是 "${qs[i].correct}"`; fb.className = 'quiz-fb show no'; }
+  }
+  showResult(ct, total);
+};
+
+// ==================== 英语 - 周五复习（句子） ====================
+function renderEnReviewSent(p) {
+  const banner = document.createElement('div');
+  banner.className = 'review-banner';
+  banner.innerHTML = '<h3>💬 本周句子复习</h3><p>回顾周一到周四学过的所有英语句子！</p>';
+  p.appendChild(banner);
+
+  const allSents = [];
+  for (let i = 0; i < 4; i++) EN_DATA[i].sentences.forEach(s => allSents.push(s));
+  const allBtn = document.createElement('div');
+  allBtn.style.cssText = 'text-align:right;margin-bottom:10px;';
+  const sentTexts = allSents.map(s => s.en);
+  allBtn.innerHTML = `<button class="speak-all-btn" onclick="speakAll(${JSON.stringify(sentTexts).replace(/"/g,"'")}, 'en-GB', this)">🔊 全部朗读</button>`;
+
+  const sec = mkSec('💬 全部句子回顾');
+  sec.appendChild(allBtn);
+  const list = document.createElement('div');
+  list.className = 'en-sentence-list';
+  allSents.forEach(s => {
+    const item = document.createElement('div');
+    item.className = 'en-sentence-item';
+    item.innerHTML = `<div style="display:flex;align-items:center;gap:8px;"><div class="en-sent" style="flex:1;">${s.en}</div>${mkSpeakBtn(s.en,'en-GB')}</div><div class="cn-sent">${s.cn}</div><div class="click-h">👆 点击查看中文</div>`;
+    item.onclick = (e) => { if(e.target.closest('.speak-btn')) return; item.classList.toggle('show-cn'); };
+    list.appendChild(item);
+  });
+  sec.appendChild(list);
+  p.appendChild(sec);
+}
+
+// ==================== 语文 - 限时周考 ====================
+function renderCnExam(p) {
+  const banner = document.createElement('div');
+  banner.className = 'exam-banner';
+  banner.innerHTML = '<h3>🏆 语文词语周考 - 限时挑战</h3><p>10分钟内完成15道题，看看你能拿多少分！</p>';
+  p.appendChild(banner);
+
+  // 倒计时
+  const EXAM_TIME = 10 * 60;
+  const timerEl = document.createElement('div');
+  timerEl.className = 'timer-bar';
+  timerEl.id = 'examTimer';
+  timerEl.innerHTML = `
+    <div class="timer-left"><span class="timer-icon">⏱️</span><span class="timer-label">剩余时间</span></div>
+    <div class="timer-display" id="timerText">10:00</div>
+  `;
+  p.appendChild(timerEl);
+  const progressWrap = document.createElement('div');
+  progressWrap.className = 'timer-progress';
+  progressWrap.innerHTML = '<div class="timer-progress-bar" id="timerBar" style="width:100%"></div>';
+  p.appendChild(progressWrap);
+  p.appendChild(document.createElement('br'));
+
+  // 题目：从全周词语中选15道
+  const allWords = [];
+  for (let i = 0; i < 4; i++) [...CN_DATA[i].abb, ...CN_DATA[i].aabb, ...CN_DATA[i].abab].forEach(w => allWords.push(w));
+  const quizWords = shuffle(allWords).slice(0, 15);
+  const sec = mkSec('📝 限时答题（15题）');
+  const container = document.createElement('div');
+
+  quizWords.forEach((w, i) => {
+    const others = allWords.filter(x => x.word !== w.word);
+    const opts = shuffle([w, ...shuffle(others).slice(0, 2)]);
+    const sentence = w.example.replace(w.word, '<span class="blank">______</span>');
+    const item = document.createElement('div');
+    item.className = 'cn-quiz-item';
+    item.id = `cne-${i}`;
+    item.innerHTML = `
+      <div class="cn-quiz-q">${i + 1}. ${sentence}</div>
+      <div class="cn-quiz-opts">${opts.map(o => `<button class="cn-quiz-opt" onclick="cneAns(this,${i},'${esc(o.word)}','${esc(w.word)}')">${o.word}</button>`).join('')}</div>
+      <div class="cn-quiz-fb" id="cnefb-${i}"></div>
+    `;
+    container.appendChild(item);
+  });
+  sec.appendChild(container);
+  sec.innerHTML += `<div class="center-btn"><button class="action-btn" id="examSubmitBtn" onclick="submitCnExam()">🎯 交卷</button></div>`;
+  p.appendChild(sec);
+  quizState.cne = {};
+  window._examTotal = 15;
+
+  // 启动计时
+  let remaining = EXAM_TIME;
+  function tick() {
+    remaining--;
+    const m = Math.floor(remaining / 60), s = remaining % 60;
+    const txt = document.getElementById('timerText');
+    const bar = document.getElementById('timerBar');
+    const tbar = document.getElementById('examTimer');
+    if (!txt) return;
+    txt.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    bar.style.width = (remaining / EXAM_TIME * 100) + '%';
+    if (remaining <= 60) tbar.className = 'timer-bar warning';
+    if (remaining <= 0) {
+      clearInterval(window._examTimer);
+      tbar.className = 'timer-bar ended';
+      txt.textContent = '00:00';
+      submitCnExam();
+    }
+  }
+  if (window._examTimer) clearInterval(window._examTimer);
+  window._examTimer = setInterval(tick, 1000);
+}
+window.cneAns = function(btn, i, sel, correct) {
+  document.querySelectorAll(`#cne-${i} .cn-quiz-opt`).forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  quizState.cne[i] = { sel, correct };
+};
+window.submitCnExam = function() {
+  if (window._examTimer) { clearInterval(window._examTimer); window._examTimer = null; }
+  const tbar = document.getElementById('examTimer');
+  if (tbar) tbar.className = 'timer-bar ended';
+  const qs = quizState.cne || {};
+  const total = window._examTotal || 15;
+  let ct = 0;
+  for (let i = 0; i < total; i++) {
+    const item = document.getElementById(`cne-${i}`), fb = document.getElementById(`cnefb-${i}`);
+    const btns = document.querySelectorAll(`#cne-${i} .cn-quiz-opt`);
+    btns.forEach(b => { b.disabled = true; if (b.textContent.trim() === (qs[i]||{}).correct) b.classList.add('correct-opt'); if (b.classList.contains('selected') && b.textContent.trim() !== (qs[i]||{}).correct) b.classList.add('wrong-opt'); });
+    if (qs[i] && qs[i].sel === qs[i].correct) { ct++; item.classList.add('correct'); fb.textContent = '✅ 答对啦！'; fb.className = 'cn-quiz-fb show ok'; }
+    else { item.classList.add('wrong'); fb.textContent = qs[i] ? `❌ 正确答案是「${qs[i].correct}」` : '⚠️ 未作答'; fb.className = 'cn-quiz-fb show no'; }
+  }
+  const btn = document.getElementById('examSubmitBtn');
+  if (btn) btn.style.display = 'none';
+  showResult(ct, total);
+};
+
+// ==================== 英语 - 限时周考 ====================
+function renderEnExam(p) {
+  const banner = document.createElement('div');
+  banner.className = 'exam-banner';
+  banner.innerHTML = '<h3>🏆 英语综合周考 - 限时挑战</h3><p>10分钟内完成15道题（看图选词+翻译+填空混合），加油！</p>';
+  p.appendChild(banner);
+
+  const EXAM_TIME = 10 * 60;
+  const timerEl = document.createElement('div');
+  timerEl.className = 'timer-bar';
+  timerEl.id = 'examTimer';
+  timerEl.innerHTML = `<div class="timer-left"><span class="timer-icon">⏱️</span><span class="timer-label">Time Left</span></div><div class="timer-display" id="timerText">10:00</div>`;
+  p.appendChild(timerEl);
+  const progressWrap = document.createElement('div');
+  progressWrap.className = 'timer-progress';
+  progressWrap.innerHTML = '<div class="timer-progress-bar" id="timerBar" style="width:100%"></div>';
+  p.appendChild(progressWrap);
+  p.appendChild(document.createElement('br'));
+
+  const allWords = [];
+  for (let i = 0; i < 4; i++) EN_DATA[i].words.forEach(w => allWords.push(w));
+  const examWords = shuffle(allWords).slice(0, 15);
+
+  const sec = mkSec('📝 限时综合测试（15题）');
+  const container = document.createElement('div');
+
+  examWords.forEach((w, i) => {
+    const others = allWords.filter(x => x.en !== w.en);
+    let questionHtml, correctAns, opts;
+
+    if (i % 3 === 0) {
+      // 看图选词
+      const optWords = shuffle([w, ...shuffle(others).slice(0, 2)]);
+      questionHtml = `<div class="pic-emoji" style="font-size:2em;margin-bottom:6px;">${w.emoji}</div><div class="quiz-q">${i + 1}. 这个图片对应哪个英文单词？</div>`;
+      correctAns = w.en;
+      opts = optWords.map(o => o.en);
+    } else if (i % 3 === 1) {
+      // 翻译
+      const isCE = i % 2 === 0;
+      correctAns = isCE ? w.en : w.cn;
+      const wrongOpts = shuffle(others).slice(0, 2).map(o => isCE ? o.en : o.cn);
+      opts = shuffle([correctAns, ...wrongOpts]);
+      questionHtml = `<div class="quiz-q">${i + 1}. ${isCE ? `"${w.cn}" 的英文是？` : `"${w.en}" 的中文意思是？`}</div>`;
+    } else {
+      // 填空
+      let sentHtml = w.sentence;
+      const re = new RegExp(w.en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+      sentHtml = sentHtml.replace(re, '<span class="blank-slot">______</span>');
+      correctAns = w.en;
+      const optWords = shuffle([w, ...shuffle(others).slice(0, 2)]);
+      opts = optWords.map(o => o.en);
+      questionHtml = `<div class="quiz-q">${i + 1}. ${sentHtml}</div><div style="font-size:0.78em;color:#94a3b8;margin-bottom:6px;">（${w.sentenceCn}）</div>`;
+    }
+
+    const item = document.createElement('div');
+    item.className = 'quiz-item';
+    item.id = `ene-${i}`;
+    item.innerHTML = `${questionHtml}<div class="quiz-opts">${opts.map(o => `<button class="quiz-opt" onclick="eneAns(this,${i},'${esc(o)}','${esc(correctAns)}')">${o}</button>`).join('')}</div><div class="quiz-fb" id="enefb-${i}"></div>`;
+    container.appendChild(item);
+  });
+
+  sec.appendChild(container);
+  sec.innerHTML += `<div class="center-btn"><button class="action-btn" id="examSubmitBtn" onclick="submitEnExam()">🎯 交卷</button></div>`;
+  p.appendChild(sec);
+  quizState.ene = {};
+  window._examTotal = 15;
+
+  let remaining = EXAM_TIME;
+  function tick() {
+    remaining--;
+    const m = Math.floor(remaining / 60), s = remaining % 60;
+    const txt = document.getElementById('timerText');
+    const bar = document.getElementById('timerBar');
+    const tbar = document.getElementById('examTimer');
+    if (!txt) return;
+    txt.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    bar.style.width = (remaining / EXAM_TIME * 100) + '%';
+    if (remaining <= 60) tbar.className = 'timer-bar warning';
+    if (remaining <= 0) { clearInterval(window._examTimer); tbar.className = 'timer-bar ended'; txt.textContent = '00:00'; submitEnExam(); }
+  }
+  if (window._examTimer) clearInterval(window._examTimer);
+  window._examTimer = setInterval(tick, 1000);
+}
+window.eneAns = function(btn, i, sel, correct) { document.querySelectorAll(`#ene-${i} .quiz-opt`).forEach(b => b.classList.remove('selected')); btn.classList.add('selected'); quizState.ene[i] = { sel, correct }; };
+window.submitEnExam = function() {
+  if (window._examTimer) { clearInterval(window._examTimer); window._examTimer = null; }
+  const tbar = document.getElementById('examTimer');
+  if (tbar) tbar.className = 'timer-bar ended';
+  const qs = quizState.ene || {};
+  const total = window._examTotal || 15;
+  let ct = 0;
+  for (let i = 0; i < total; i++) {
+    const item = document.getElementById(`ene-${i}`), fb = document.getElementById(`enefb-${i}`);
+    const btns = document.querySelectorAll(`#ene-${i} .quiz-opt`);
+    btns.forEach(b => { b.disabled = true; if (b.textContent.trim() === (qs[i] || {}).correct) b.classList.add('correct-opt'); if (b.classList.contains('selected') && b.textContent.trim() !== (qs[i] || {}).correct) b.classList.add('wrong-opt'); });
+    if (qs[i] && qs[i].sel === qs[i].correct) { ct++; item.classList.add('correct'); fb.textContent = '✅ Correct!'; fb.className = 'quiz-fb show ok'; }
+    else { item.classList.add('wrong'); fb.textContent = qs[i] ? `❌ Answer: "${qs[i].correct}"` : '⚠️ Not answered'; fb.className = 'quiz-fb show no'; }
+  }
+  const btn = document.getElementById('examSubmitBtn');
+  if (btn) btn.style.display = 'none';
+  showResult(ct, total);
+};
+
+// ==================== UTILS ====================
+function mkSec(title) {
+  const sec = document.createElement('div');
+  sec.className = 'section-card';
+  sec.innerHTML = `<div class="section-title">${title}</div>`;
+  return sec;
+}
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+function esc(s){return s.replace(/'/g,"\\'");}
+function updateStats(){
+  document.getElementById('stLearned').textContent=stats.learned;
+  document.getElementById('stCorrect').textContent=stats.correct;
+  document.getElementById('stDays').textContent=stats.days;
+}
+function showResult(correct,total){
+  stats.correct+=correct;updateStats();
+  const pct=Math.round(correct/total*100);
+  const panel=document.getElementById('resultPanel');
+  panel.style.display='block';
+  document.getElementById('resScore').textContent=`${correct} / ${total}`;
+  let stars,msg;
+  if(pct===100){stars='⭐⭐⭐⭐⭐';msg='太厉害了！全部答对，你是小天才！';confetti();}
+  else if(pct>=75){stars='⭐⭐⭐⭐';msg='非常棒！再接再厉！';}
+  else if(pct>=50){stars='⭐⭐⭐';msg='不错哦！继续加油，明天会更好！';}
+  else{stars='⭐⭐';msg='没关系，多练练会越来越棒的！';}
+  document.getElementById('resStars').textContent=stars;
+  document.getElementById('resMsg').textContent=msg;
+  panel.scrollIntoView({behavior:'smooth',block:'center'});
+  if(pct===100){stats.days++;updateStats();}
+}
+function confetti(){
+  const box=document.createElement('div');box.className='confetti-box';document.body.appendChild(box);
+  const colors=['#6366f1','#ec4899','#0ea5e9','#f59e0b','#34d399','#f87171'];
+  for(let i=0;i<60;i++){const c=document.createElement('div');c.className='conf';c.style.left=Math.random()*100+'%';c.style.background=colors[Math.floor(Math.random()*colors.length)];c.style.animationDuration=(Math.random()*2+1.5)+'s';c.style.animationDelay=Math.random()*0.8+'s';c.style.width=(Math.random()*8+6)+'px';c.style.height=(Math.random()*8+6)+'px';box.appendChild(c);}
+  setTimeout(()=>box.remove(),4000);
+}
+
+init();
+</script>
+</body>
+</html>
